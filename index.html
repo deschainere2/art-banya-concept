@@ -20,8 +20,8 @@
   <link rel="preload" href="assets/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/river.webp" as="image">
-  <link rel="stylesheet" href="style.css?v=2">
-  <script defer src="app.js?v=2"></script>
+  <link rel="stylesheet" href="style.css?v=3">
+  <script defer src="app.js?v=3"></script>
 </head>
 <body>
 <a class="skip" href="#main">К содержанию</a>
@@ -29,7 +29,7 @@
   <div class="wrap bar">
     <a class="brand" translate="no" href="#home" aria-label="ART.BANYA, на главную"><i class="icon" aria-hidden="true" style="--icon:url(assets/waves.svg)"></i>ART.BANYA</a>
     <nav id="nav" aria-label="Навигация по сайту">
-      <a href="#houses">О домах</a><a href="#prices">Цены</a><a href="#photos">Галерея</a><a href="#faq">Вопросы</a><a href="#contacts">Контакты</a>
+      <a href="#houses">О домах</a><a href="#prices">Цены</a><a href="#photos">Галерея</a><a href="#reviews">Отзывы</a><a href="#faq">Вопросы</a><a href="#contacts">Контакты</a>
       <a class="mobileCall" href="tel:+79332120222"><i class="icon" aria-hidden="true" style="--icon:url(assets/phone.svg)"></i>+7 933 212 02 22</a>
     </nav>
     <div class="barActions">
@@ -89,10 +89,15 @@
     <div class="wrap section">
       <div class="sectionLead">
         <h2 class="heading-2" id="price-title">Стоимость аренды</h2>
-        <p>Дома можно снять от трёх часов. С пятницы по воскресенье действует тариф выходного дня.</p>
+        <p>Минимальная аренда дома — 3&nbsp;часа. За весь дом с понедельника по четверг — от 18&nbsp;000&nbsp;₽, с пятницы по воскресенье — от 21&nbsp;000&nbsp;₽.</p>
       </div>
       <div class="calc">
         <div class="settings">
+          <a class="fastTotal" href="#estimate">
+            <span id="shortTitle">Весь дом на 3 часа</span>
+            <strong id="shortPrice">18 000 ₽</strong>
+            <i class="icon" aria-hidden="true" style="--icon:url(assets/arrow-down.svg)"></i>
+          </a>
           <div class="rowGroup">
             <div class="rowLabel"><span class="title-1" id="peopleTitle">Сколько вас будет?</span><small>До 16 человек</small></div>
             <div class="step" role="group" aria-labelledby="peopleTitle">
@@ -102,7 +107,7 @@
             </div>
           </div>
           <div class="rowGroup">
-            <div class="rowLabel"><span id="hoursTitle" class="title-1">На сколько часов?</span><small>От 8 часов цена по запросу</small></div>
+            <div class="rowLabel"><span id="hoursTitle" class="title-1">На сколько часов?</span><small>Минимум 3 часа</small></div>
             <div class="step" role="group" aria-labelledby="hoursTitle">
               <button data-change="hours" data-by="-1" aria-label="Уменьшить число часов" disabled><i class="icon" aria-hidden="true" style="--icon:url(assets/minus.svg)"></i></button>
               <output id="hours">3</output>
@@ -112,31 +117,48 @@
           <fieldset>
             <legend class="title-1">Когда планируете приехать?</legend>
             <div class="choices">
-              <label><input type="radio" name="day" value="week" checked><span>Пн – Чт</span></label>
-              <label><input type="radio" name="day" value="end"><span>Пт – Вс</span></label>
+              <label><input type="radio" name="day" autocomplete="off" value="week" checked><span>Пн – Чт</span></label>
+              <label><input type="radio" name="day" autocomplete="off" value="end"><span>Пт – Вс</span></label>
             </div>
           </fieldset>
-          <div class="venue">
-            <label for="venue" class="title-1">Где хотите отдохнуть?</label>
-            <div class="selectWrap">
-              <select name="venue" id="venue" autocomplete="off" aria-describedby="hint">
-                <option value="small">Малый дом в Крылатском</option>
-                <option value="large">Большой дом в Крылатском</option>
-                <option value="ship">Прогулочный корабль в Крылатском</option>
-                <option value="club">Плавучий дом в Строгине</option>
-              </select><i class="icon" aria-hidden="true" style="--icon:url(assets/caret-down.svg)"></i>
+          <fieldset class="places">
+            <legend class="title-1">Выберите площадку</legend>
+            <button type="button" class="compareLink" data-open="compare" aria-haspopup="dialog">Сравнить<span class="sr"> площадки</span> <i class="icon" aria-hidden="true" style="--icon:url(assets/arrow-up-right.svg)"></i></button>
+            <div class="placeList">
+              <label class="place">
+                <input type="radio" name="venue" value="small" autocomplete="off" checked>
+                <span><strong>Малый дом</strong><small>Крылатское · до 10 гостей</small></span>
+                <span class="placeRate" id="rate-small">6 000 ₽/ч</span>
+              </label>
+              <label class="place">
+                <input type="radio" name="venue" value="large" autocomplete="off">
+                <span><strong>Большой дом</strong><small>Крылатское · до 16 гостей</small></span>
+                <span class="placeRate" id="rate-large">6 000 ₽/ч</span>
+              </label>
+              <label class="place">
+                <input type="radio" name="venue" value="ship" autocomplete="off">
+                <span><strong>Прогулочный корабль</strong><small>Крылатское · до 16 гостей</small></span>
+                <span class="placeRate" id="rate-ship">По запросу</span>
+              </label>
+              <label class="place">
+                <input type="radio" name="venue" value="club" autocomplete="off">
+                <span><strong>Плавучий дом</strong><small>Строгино · до 16 гостей</small></span>
+                <span class="placeRate" id="rate-club">По запросу</span>
+              </label>
             </div>
-            <small id="hint" aria-live="polite">Вмещает до 10 человек</small>
-          </div>
+            <small id="hint" role="status"></small>
+          </fieldset>
         </div>
-        <aside class="bill" aria-labelledby="billTitle">
-          <h3 id="billTitle" class="title-2">За всю компанию</h3>
+        <aside class="bill" id="estimate" aria-labelledby="billTitle">
           <div class="amount" aria-live="polite" aria-atomic="true">
+            <h3 id="billTitle" class="title-2">Весь дом на 3 часа</h3>
             <strong id="total" class="heading-2">18 000 ₽</strong>
-            <p id="perGuest">3 000 ₽ с человека</p>
+            <p id="linePrice">6 000 ₽ за час × 3 часа</p>
+            <p id="tier">Для компании от 1 до 6 человек цена одна.</p>
+            <p id="perGuest">Если платить поровну — по 3 000 ₽ с человека.</p>
           </div>
           <div class="breakdown">
-            <p id="linePrice">6 000 ₽ за час × 3 часа</p>
+            <p id="locationSummary">Малый дом в Крылатском</p>
             <p id="party">6 гостей, с понедельника по четверг</p>
           </div>
           <p id="explain">Расчёт по часовому тарифу. Администратор подтвердит свободное время и итоговую стоимость.</p>
@@ -147,12 +169,12 @@
         </aside>
       </div>
       <details class="rates">
-        <summary>Все тарифы за час <i class="icon" aria-hidden="true" style="--icon:url(assets/plus.svg)"></i></summary>
+        <summary>Тарифы за час для всего дома <i class="icon" aria-hidden="true" style="--icon:url(assets/plus.svg)"></i></summary>
         <table>
           <caption class="sr">Стоимость аренды дома за один час</caption>
           <thead><tr><th scope="col">Гости</th><th scope="col">Пн – Чт</th><th scope="col">Пт – Вс</th></tr></thead>
           <tbody>
-            <tr><th scope="row">До 6</th><td>6 000 ₽</td><td>7 000 ₽</td></tr>
+            <tr><th scope="row">1 – 6</th><td>6 000 ₽</td><td>7 000 ₽</td></tr>
             <tr><th scope="row">7 – 10</th><td>7 000 ₽</td><td>8 000 ₽</td></tr>
             <tr><th scope="row">11 – 16</th><td>8 000 ₽</td><td>9 000 ₽</td></tr>
           </tbody>
@@ -171,20 +193,82 @@
     </div>
     <button class="textLink" data-photo="0"><i class="icon" aria-hidden="true" style="--icon:url(assets/images-square.svg)"></i>Все 7 фотографий</button>
   </section>
-  <section class="guests" aria-label="Отзывы гостей">
-    <div class="wrap story">
-      <div>
-        <h2 class="body-1">Из отзывов гостей</h2>
-        <figure aria-live="polite">
-          <blockquote class="heading-3" id="quote">«Ощущение, что где-то за городом, но при этом близко к&nbsp;центру!»</blockquote>
-          <figcaption class="title-3" id="author">Дмитрий Антипов, 27 мая 2024</figcaption>
-        </figure>
+  <section class="guests" id="reviews" aria-labelledby="reviewTitle">
+    <div class="wrap reviewShelf">
+      <div class="reviewHeader">
+        <h2 id="reviewTitle" class="heading-2">Отзывы гостей</h2>
+        <a class="textLink" href="https://yandex.ru/maps/org/art_banya/207630047870/reviews/" target="_blank" rel="noopener noreferrer">Все отзывы на&nbsp;Яндекс&nbsp;Картах <i class="icon" aria-hidden="true" style="--icon:url(assets/arrow-up-right.svg)"></i></a>
         <div class="storyControls">
-          <button class="round" data-story="-1" aria-label="Предыдущий отзыв"><i class="icon" aria-hidden="true" style="--icon:url(assets/arrow-left.svg)"></i></button>
-          <button class="round" data-story="1" aria-label="Следующий отзыв"><i class="icon" aria-hidden="true" style="--icon:url(assets/arrow-right.svg)"></i></button>
+          <button class="round" data-story="-1" aria-controls="reviewsList" aria-label="Предыдущие отзывы"><i class="icon" aria-hidden="true" style="--icon:url(assets/arrow-left.svg)"></i></button>
+          <span id="storyCount" role="status"></span>
+          <button class="round" data-story="1" aria-controls="reviewsList" aria-label="Следующие отзывы"><i class="icon" aria-hidden="true" style="--icon:url(assets/arrow-right.svg)"></i></button>
         </div>
       </div>
-      <button class="shot" data-photo="0" aria-label="Открыть панораму"><img src="assets/river.webp" width="1280" height="917" loading="lazy" alt="Отражение Живописного моста в воде"></button>
+      <ul id="reviewsList" aria-label="Скриншоты отзывов с Яндекс Карт">
+        <li>
+          <button class="reviewShot" type="button" aria-haspopup="dialog" aria-label="Увеличить отзыв. Остап Максименко. 5 из 5. О доме, парной и купании в реке после бани.">
+            <img src="assets/river-by.jpg" width="273" height="44" loading="lazy" alt="Остап Максименко">
+            <img src="assets/river-stars.jpg" width="85" height="20" loading="lazy" alt="5 из 5">
+            <img src="assets/river-body.jpg" width="392" height="102" loading="lazy" alt="Прекрасное место для отдыха с друзьями, красивый домик, классная баня и хороший интерьер.&#10;&#10;После бани в прохладную речку самое то))">
+          </button>
+        </li>
+        <li>
+          <button class="reviewShot" type="button" aria-haspopup="dialog" aria-label="Увеличить отзыв. Polya. 5 из 5. О свадьбе, организации праздника и общении с командой.">
+            <img src="assets/wedding-by.jpg" width="273" height="44" loading="lazy" alt="Polya">
+            <img src="assets/wedding-stars.jpg" width="85" height="20" loading="lazy" alt="5 из 5">
+            <img src="assets/wedding-body.jpg" width="392" height="122" loading="lazy" alt="Праздновали здесь свадьбу!&#10;Все очень понравилось! Очень красивое и живописное место!&#10;Все хорошо организовано, на звонки отвечают быстро)&#10;Это место запомнится на всю жизнь)">
+          </button>
+        </li>
+        <li>
+          <button class="reviewShot" type="button" aria-haspopup="dialog" aria-label="Увеличить отзыв. Валерия Солянкина. 5 из 5. О чистоте, температуре в бане и виде на реку.">
+            <img src="assets/steam-by.jpg" width="273" height="44" loading="lazy" alt="Валерия Солянкина">
+            <img src="assets/steam-stars.jpg" width="85" height="20" loading="lazy" alt="5 из 5">
+            <img src="assets/steam-body.jpg" width="392" height="122" loading="lazy" alt="Прекрасно провели свой очередной корпоратив в этом очень уютном и красивом месте.&#10;Получили массу приятных эмоций и сделали атмосферные фото! Спасибо большое, что вы есть!&#10;Рекомендую!">
+          </button>
+        </li>
+        <li>
+          <button class="reviewShot" type="button" aria-haspopup="dialog" aria-label="Увеличить отзыв. Елена Кутова. 5 из 5. О семейном отдыхе, паре и вежливости персонала.">
+            <img src="assets/family-by.jpg" width="273" height="44" loading="lazy" alt="Елена Кутова">
+            <img src="assets/family-stars.jpg" width="85" height="20" loading="lazy" alt="5 из 5">
+            <img src="assets/family-body.jpg" width="392" height="82" loading="lazy" alt="Прекрасное место для семейного отдыха. Прекрасно отдохнули . баня отличная,и пар и температура .все было отлично. Персонал вежливый. Буду рекомендовать своим знакомым.">
+          </button>
+        </li>
+        <li>
+          <button class="reviewShot" type="button" aria-haspopup="dialog" aria-label="Увеличить отзыв. Зюзина Дарья Михайловна. 5 из 5. О девичнике, песнях и видах на Живописный мост.">
+            <img src="assets/bridge-by.jpg" width="273" height="44" loading="lazy" alt="Зюзина Дарья Михайловна">
+            <img src="assets/bridge-stars.jpg" width="85" height="20" loading="lazy" alt="5 из 5">
+            <img src="assets/bridge-body.jpg" width="392" height="102" loading="lazy" alt="Отмечали здесь девичник, все очень понравилось, хорошо посидели, отдохнули, попели. Персонал очень приветливый и дружелюбный. Также очень понравились виды на Живописный мост и Москва-реку.">
+          </button>
+        </li>
+        <li>
+          <button class="reviewShot" type="button" aria-haspopup="dialog" aria-label="Увеличить отзыв. Lauf. 5 из 5. О купании в реке и приготовлении шашлыка.">
+            <img src="assets/grill-by.jpg" width="273" height="44" loading="lazy" alt="Lauf">
+            <img src="assets/grill-stars.jpg" width="85" height="20" loading="lazy" alt="5 из 5">
+            <img src="assets/grill-body.jpg" width="392" height="82" loading="lazy" alt="Отличное место для отдыха компанией, можно комфортно попариться в бане, поплавать в реке и отдохнуть! Внутри есть все необходимое, чтобы приготовить шашлык ))">
+          </button>
+        </li>
+        <li>
+          <button class="reviewShot" type="button" aria-haspopup="dialog" aria-label="Увеличить отзыв. Каролина Х.. 5 из 5. О корпоративе и фотографиях на память.">
+            <img src="assets/team-by.jpg" width="273" height="44" loading="lazy" alt="Каролина Х.">
+            <img src="assets/team-stars.jpg" width="85" height="20" loading="lazy" alt="5 из 5">
+            <img src="assets/team-body.jpg" width="392" height="102" loading="lazy" alt="Прекрасно провели свой очередной корпоратив в этом очень уютном и красивом месте.&#10;Получили массу приятных эмоций и сделали атмосферные фото! Спасибо большое, что вы есть!&#10;Рекомендую!">
+          </button>
+        </li>
+        <li>
+          <button class="reviewShot" type="button" aria-haspopup="dialog" aria-label="Увеличить отзыв. Татьяна Евтеева. 5 из 5. Об организации отдыха и желании вернуться.">
+            <img src="assets/service-by.jpg" width="273" height="44" loading="lazy" alt="Татьяна Евтеева">
+            <img src="assets/service-stars.jpg" width="85" height="20" loading="lazy" alt="5 из 5">
+            <img src="assets/service-body.jpg" width="392" height="82" loading="lazy" alt="Шикарное место, очень хорошо провели время. Спасибо за организацию, есть всё необходимое, будем рекомендовать друзьям и сами обязательно ещё вернёмся!">
+          </button>
+        </li>
+        <li>
+          <button class="reviewShot" type="button" aria-haspopup="dialog" aria-label="Увеличить отзыв. София Пузырева. 5 из 5. Об обстановке и помощи персонала на девичнике.">
+            <img src="assets/friends-by.jpg" width="273" height="44" loading="lazy" alt="София Пузырева">
+            <img src="assets/friends-stars.jpg" width="85" height="20" loading="lazy" alt="5 из 5">
+            <img src="assets/friends-body.jpg" width="392" height="82" loading="lazy" alt="Была на девичнике, очень понравилось место.&#10;Красиво место, уютное и оформленное место. Все есть что нужно, быстро помогают и решают проблемы.">
+          </button>
+        </li>
+      </ul>
     </div>
   </section>
   <section class="wrap section faq" id="faq" aria-labelledby="faq-title">
@@ -229,15 +313,74 @@
     </div>
   </div>
 </footer>
+<dialog id="compare" aria-labelledby="compareTitle">
+  <div class="comparison">
+    <div class="compareHead">
+      <h2 class="heading-4" id="compareTitle">Сравнить площадки</h2>
+      <button data-close class="round" aria-label="Закрыть сравнение"><i class="icon" aria-hidden="true" style="--icon:url(assets/x.svg)"></i></button>
+    </div>
+    <p id="compareParty"></p>
+    <div class="comparisonList">
+      <section>
+        <h3 class="title-1">Малый дом <span>до 10 гостей</span></h3>
+        <p class="where">Крылатское, ул. Крылатская, 30, стр. 3</p>
+        <p>Для небольшой компании у Живописного моста. После парной можно спуститься с террасы к воде и собраться за столом у панорамных окон.</p>
+        <div class="compareAction"><strong id="sum-small">18 000 ₽</strong>
+          <button type="button" data-choose="small" aria-label="Выбрать малый дом">Выбрать</button>
+        </div>
+      </section>
+      <section>
+        <h3 class="title-1">Большой дом <span>до 16 гостей</span></h3>
+        <p class="where">Крылатское, ул. Крылатская, 30, стр. 3</p>
+        <p>Подойдёт для праздника, особенно если вас больше десяти. В доме есть банкетный зал и караоке, на террасе — мангал.</p>
+        <div class="compareAction"><strong id="sum-large">18 000 ₽</strong>
+          <button type="button" data-choose="large" aria-label="Выбрать большой дом">Выбрать</button>
+        </div>
+      </section>
+      <section>
+        <h3 class="title-1">Прогулочный корабль <span>до 16 гостей</span></h3>
+        <p class="where">Крылатское, место посадки уточните при бронировании</p>
+        <p>Для прогулки по Москве-реке из Крылатского. Обсудите с администратором, куда хотите отправиться и сколько времени провести на воде.</p>
+        <div class="compareAction"><strong id="sum-ship">Цена по запросу</strong>
+          <button type="button" data-choose="ship" aria-label="Выбрать прогулочный корабль">Выбрать</button>
+        </div>
+      </section>
+      <section>
+        <h3 class="title-1">Плавучий дом <span>до 16 гостей</span></h3>
+        <p class="where">Строгино, яхт-клуб «Медуза»</p>
+        <p>Если хотите и попариться, и прокатиться по реке, выберите дом с баней в Строгине. Маршрут и время выхода на воду согласуйте заранее.</p>
+        <div class="compareAction"><strong id="sum-club">Цена по запросу</strong>
+          <button type="button" data-choose="club" aria-label="Выбрать плавучий дом">Выбрать</button>
+        </div>
+      </section>
+    </div>
+    <p class="compareNote">В обоих домах в Крылатском есть кухня, парная на дровах, караоке и мангал. Для них опубликован общий тариф. Какой дом свободен и сколько будет стоить аренда, подтвердит администратор.</p>
+  </div>
+</dialog>
+<dialog id="reviewDetail" aria-label="Отзыв из Яндекс Карт">
+  <div class="reviewInner">
+    <div class="reviewBar">
+      <span id="reviewNumber" role="status"></span>
+      <button type="button" class="readMode" aria-controls="reviewZoom" aria-pressed="false">Крупный текст</button>
+      <button data-close class="round" aria-label="Закрыть отзыв"><i class="icon" aria-hidden="true" style="--icon:url(assets/x.svg)"></i></button>
+    </div>
+    <div class="reviewShot" id="reviewZoom" aria-live="polite"></div>
+    <div class="reviewBar">
+      <button class="round" data-review="-1" aria-label="Предыдущий отзыв"><i class="icon" aria-hidden="true" style="--icon:url(assets/arrow-left.svg)"></i></button>
+      <a href="https://yandex.ru/maps/org/art_banya/207630047870/reviews/" target="_blank" rel="noopener noreferrer">Яндекс Карты <i class="icon" aria-hidden="true" style="--icon:url(assets/arrow-up-right.svg)"></i></a>
+      <button class="round" data-review="1" aria-label="Следующий отзыв"><i class="icon" aria-hidden="true" style="--icon:url(assets/arrow-right.svg)"></i></button>
+    </div>
+  </div>
+</dialog>
 <dialog id="booking" aria-labelledby="booking-title">
   <div class="modalContent">
     <button data-close class="round" aria-label="Закрыть окно"><i class="icon" aria-hidden="true" style="--icon:url(assets/x.svg)"></i></button>
     <h2 class="heading-4" id="booking-title">Уточнить дату и цену</h2>
     <label class="body-1" for="tripDate">Дата поездки <small>по желанию</small></label>
-    <input id="tripDate" type="date" aria-describedby="bookingNote">
+    <input id="tripDate" name="tripDate" autocomplete="off" type="date" aria-describedby="bookingNote">
     <p id="bookingNote" aria-live="polite"></p>
     <label class="body-1" for="request">Текст для администратора</label>
-    <textarea id="request" rows="5" readonly></textarea>
+    <textarea id="request" name="request" autocomplete="off" rows="5" readonly></textarea>
     <button class="quiet" id="copyMessage"><i class="icon" aria-hidden="true" style="--icon:url(assets/copy.svg)"></i>Скопировать текст</button>
     <div role="status" id="messageStatus"></div>
     <a class="btn" id="tg" target="_blank" rel="noopener noreferrer" href="https://t.me/artbanya2020"><i class="icon" aria-hidden="true" style="--icon:url(assets/telegram-logo.svg)"></i>Открыть Telegram</a>
@@ -249,7 +392,7 @@
   <div class="modalContent">
     <button data-close class="round" aria-label="Закрыть окно"><i class="icon" aria-hidden="true" style="--icon:url(assets/x.svg)"></i></button>
     <h2 class="heading-4" id="info-title">О демоверсии</h2>
-    <p>Это независимая концепция сайта ART.BANYA. Фотографии и название принадлежат правообладателям. Тарифы и отзывы взяты из открытых материалов площадки.</p>
+    <p>Это независимая концепция сайта ART.BANYA. Фотографии и название принадлежат правообладателям. Тарифы взяты из открытых материалов площадки. В разделе отзывов показаны фрагменты скриншотов из Яндекс Карт. Тексты и оценки принадлежат их авторам.</p>
     <p>Расчёт ориентировочный. Сайт не принимает оплату и не резервирует время. Условия и наличие мест подтверждает администратор ART.BANYA.</p>
     <p>Параметры расчёта обрабатывает ваш браузер. Ссылки на запись, мессенджеры и карты ведут во внешние сервисы, где действуют их правила. Сайт размещён на GitHub Pages.</p>
   </div>

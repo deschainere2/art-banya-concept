@@ -86,7 +86,7 @@ async function showScene(index){
   old.removeAttribute('id');old.alt='';
   old.after(next);next.id='scene';
   $('#sceneTitle').textContent=next.alt;
-  if(next.animate)await next.animate([{opacity:0},{opacity:1}],{duration:motion.matches?140:550,easing:'cubic-bezier(.22,1,.36,1)'}).finished;
+  if(next.animate&&!motion.matches)await next.animate([{opacity:0},{opacity:1}],{duration:550,easing:'cubic-bezier(.22,1,.36,1)'}).finished;
   old.remove();
 }
 all('[data-slide]').forEach(el=>el.addEventListener('click',()=>showScene(slide+Number(el.dataset.slide))));
@@ -125,20 +125,62 @@ all('dialog').forEach(d=>d.addEventListener('click',e=>{
   const r=d.getBoundingClientRect();
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();
 }));
-const stories=[
-  ['Ощущение, что где-то за городом, но при этом близко к центру!','Дмитрий Антипов, 27 мая 2024'],
-  ['Отмечали девичник в Art Бане, и это было просто незабываемо!','Vik Neman, 20 октября 2024'],
-  ['Это просто лучшее место!','София Егорикова, 16 сентября 2024']
-];
-let review=0;
-all('[data-story]').forEach(el=>el.addEventListener('click',()=>{
-  review=wrap(review+Number(el.dataset.story),stories.length);
-  $('#quote').textContent='«'+stories[review][0]+'»';
-  $('#author').textContent=stories[review][1];
+const reviewShelf=$('#reviewsList'), reviews=all('#reviewsList li');
+const reviewDialog=$('#reviewDetail'), reviewZoom=$('#reviewZoom');
+const reviewMobile=matchMedia('(max-width:760px)');
+const reviewTablet=matchMedia('(max-width:1160px)');
+let firstReview=0, openReview=0;
+function visibleCount(){return reviewMobile.matches?1:reviewTablet.matches?2:3}
+function listReviews(index){
+  const count=visibleCount();
+  const pages=Math.ceil(reviews.length/count);
+  firstReview=wrap(Math.floor(index/count),pages)*count;
+  reviews.forEach((card,i)=>{card.hidden=i<firstReview||i>=firstReview+count});
+  const end=Math.min(firstReview+count,reviews.length);
+  $('#storyCount').textContent=(count>1&&end!==firstReview+1?`${firstReview+1}–${end}`:end)+' из '+reviews.length;
+}
+function nextReviews(direction){listReviews(firstReview+direction*visibleCount())}
+function displayReview(index){
+  openReview=wrap(index,reviews.length);
+  const pictures=Array.from(reviews[openReview].querySelectorAll('img'),node=>{
+    const img=node.cloneNode(true);
+    img.loading='eager';
+    return img;
+  });
+  const transcript=document.createElement('p');
+  transcript.textContent=pictures[2].alt;
+  reviewZoom.replaceChildren(...pictures,transcript);
+  $('#reviewNumber').textContent=`Отзыв ${openReview+1} из ${reviews.length}`;
+}
+$('.readMode').addEventListener('click',event=>{
+  const active=reviewZoom.classList.toggle('asText');
+  event.currentTarget.setAttribute('aria-pressed',String(active));
+});
+function nextReview(direction){displayReview(openReview+direction)}
+[reviewMobile,reviewTablet].forEach(m=>m.addEventListener('change',()=>listReviews(firstReview)));
+all('[data-story]').forEach(button=>button.addEventListener('click',()=>nextReviews(Number(button.dataset.story))));
+all('[data-review]').forEach(button=>button.addEventListener('click',()=>nextReview(Number(button.dataset.review))));
+reviews.forEach((item,index)=>item.querySelector('button').addEventListener('click',()=>{
+  displayReview(index);
+  reviewDialog.showModal();
 }));
+function reviewKeys(event,move){
+  if(event.key!=='ArrowLeft'&&event.key!=='ArrowRight')return;
+  event.preventDefault();
+  move(event.key==='ArrowRight'?1:-1);
+}
+$('#reviews').addEventListener('keydown',e=>reviewKeys(e,dir=>{
+  const focused=reviewShelf.contains(document.activeElement);
+  nextReviews(dir);
+  if(focused)reviews[firstReview].querySelector('button').focus({preventScroll:true});
+}));
+reviewDialog.addEventListener('keydown',e=>reviewKeys(e,nextReview));
+swipe(reviewShelf,nextReviews);
+swipe(reviewZoom,nextReview);
+listReviews(0);
 
 const money=n=>new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB',maximumFractionDigits:0}).format(n);
-const venue=$('#venue');
+const venues=all('input[name=venue]');
 const trip=$('#tripDate');
 const moscowDay=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Moscow'}).format(new Date());
 trip.min=moscowDay();
@@ -153,46 +195,76 @@ function read(key,defaultValue){
 }
 const state={guests:read('guests',6),hours:read('hours',3)};
 if(query.get('day')==='end')$('input[value=end]').checked=true;
-if(Object.hasOwn(names,query.get('venue')))venue.value=query.get('venue');
+function pickPlace(key){venues.find(el=>el.value===key).checked=true}
+if(Object.hasOwn(names,query.get('venue')))pickPlace(query.get('venue'));
 const plurals=new Intl.PluralRules('ru');
 function unit(n,words){return n+' '+words[plurals.select(n)]}
-function calculate(sync=true){
-  const {guests,hours}=state;
-  const big=guests>10;
-  const moved=big&&venue.value==='small';
-  if(moved)venue.value='large';
-  venue.options[0].disabled=big;
-  const type=venue.value;
-  const day=$('[name=day]:checked').value;
-  const end=day==='end', outing=type==='ship'||type==='club';
+function rental(guests,hours,end,type){
+  const outing=type==='ship'||type==='club';
   const custom=outing||hours>=8;
-  const packageAvailable=!outing&&hours===6;
   const price=(guests<=6?6000:guests<=10?7000:8000)+(end?1000:0);
+  const packageAvailable=!outing&&hours===6;
   const duration=unit(hours,{one:'час',few:'часа',many:'часов'});
   const party=unit(guests,{one:'гость',few:'гостя',many:'гостей'});
   const days=end?'с пятницы по воскресенье':'с понедельника по четверг';
+  const sum=price*hours;
+  const total=custom?'По запросу':money(sum);
+  const billed=type==='ship'?'Прогулка на ':type==='club'?'Плавучий дом на ':'Весь дом на ';
+  const tier=guests<=6?'Цена одинакова для 1–6 гостей.':guests<=10?'Тариф для компании из 7–10 человек.':'Тариф для компании из 11–16 человек.';
+  const share=custom||guests===1?'':`Если платить поровну — ${sum%guests?'около ':'по '}${money(sum/guests)} с человека.`;
+  return {outing,custom,price,packageAvailable,duration,party,days,total,billed,tier,share};
+}
+function calculate(sync=true){
+  const {guests,hours}=state;
+  const big=guests>10;
+  const moved=big&&venues[0].checked;
+  if(moved)pickPlace('large');
+  venues[0].disabled=big;
+  const type=venues.find(el=>el.checked).value;
+  const day=$('[name=day]:checked').value;
+  const end=day==='end';
+  const {outing,custom,price,packageAvailable,duration,party,days,total,billed,tier,share}=rental(guests,hours,end,type);
   $('#guests').value=guests;$('#hours').value=hours;
   all('[data-change]').forEach(el=>{
     const key=el.dataset.change;
     el.disabled=state[key]===limits[key][Number(el.dataset.by)>0?1:0];
   });
-  $('#hint').textContent=(moved?'Выбран большой дом. ':'')+(type==='small'?'До 10 человек':type==='club'?'Яхт-клуб «Медуза», до 16 человек':big?'До 16 человек. Малый дом вмещает до 10.':'До 16 человек');
-  $('#total').textContent=custom?'По запросу':money(price*hours);
-  $('#perGuest').textContent=custom?duration:(price*hours%guests?'≈ ':'')+money(price*hours/guests)+' с человека';
-  $('#linePrice').textContent=custom?venue.selectedOptions[0].textContent:money(price)+' за час × '+duration;
+  $('#hint').textContent=big?(moved?'Выбран большой дом. ':'')+'Малый дом вмещает до 10 гостей.':'';
+  $('#compareParty').textContent=`${party}, ${duration}, ${days}. ${hours===6?'Суммы по часовому тарифу.':'Стоимость за всю компанию.'}`;
+  for(const button of all('[data-choose]')){
+    const key=button.dataset.choose;
+    const full=big&&key==='small';
+    const current=key===type;
+    const open=hours<8&&(key==='small'||key==='large');
+    $('#rate-'+key).textContent=full?'Не подходит':open?money(price)+'/ч':'По запросу';
+    $('#sum-'+key).textContent=full?'До 10 человек':open?money(price*hours):'Цена по запросу';
+    button.disabled=full;
+    button.textContent=full?'Недоступно':current?'Выбрано':'Выбрать';
+    button.setAttribute('aria-pressed',String(current));
+    button.setAttribute('aria-label',`${button.textContent} · ${names[key]}`);
+  }
+  $('#billTitle').textContent=billed+duration;
+  $('#shortTitle').textContent=billed+duration;
+  $('#shortPrice').textContent=total;
+  $('#total').textContent=total;
+  $('#linePrice').hidden=$('#tier').hidden=custom;
+  $('#linePrice').textContent=custom?'':money(price)+' за час × '+duration;
+  $('#tier').textContent=custom?'':tier+(hours===3?' Это минимальная сумма за аренду дома.':'');
+  $('#perGuest').hidden=!share;
+  $('#perGuest').textContent=share;
+  $('#locationSummary').textContent=names[type][0].toUpperCase()+names[type].slice(1);
   $('#party').textContent=party+', '+days;
   $('#packages').hidden=!packageAvailable;
-  $('#billTitle').textContent=packageAvailable?'За компанию по часовому тарифу':'За всю компанию';
-  $('#explain').textContent=outing?'Уточните маршрут, время отправления и стоимость прогулки у администратора.':hours>=8?'При аренде от восьми часов стоимость рассчитывают индивидуально.':packageAvailable?'В онлайн-записи есть отдельный тариф на шесть часов. Он может быть выгоднее.':'Расчёт по часовому тарифу без бонусов. Администратор подтвердит свободное время и итоговую стоимость.';
+  $('#explain').textContent=outing?'Уточните маршрут, время отправления и стоимость прогулки у администратора.':hours>=8?'При аренде от восьми часов стоимость рассчитывают индивидуально.':packageAvailable?'Сумма по часовому тарифу. В онлайн-записи есть отдельный тариф на шесть часов. Он может быть выгоднее.':'Расчёт без скидок и подарочных часов. Итоговую цену подтвердит администратор.';
   const date=trip.value && trip.validity.valid ? tripLabel.format(trip.valueAsDate).replace(/[\s\u00a0]*г\.$/,'') : '';
-  const when=date?'Хотим приехать '+date:'Планируем приехать в один из дней '+days;
-  const txt='Здравствуйте! Интересует '+names[type]+' на '+duration+'. '+when+', нас '+guests+'. Подскажите, пожалуйста, какое время свободно и сколько будет стоить аренда?';
+  const when=guests===1?'Хочу забронировать для себя '+(date?'на '+date:'в один из дней '+days):'Хотим приехать '+(date||'в один из дней '+days)+', нас '+guests;
+  const txt='Здравствуйте! Интересует '+names[type]+' на '+duration+'. '+when+'. Подскажите, пожалуйста, какое время свободно и сколько будет стоить аренда?';
   $('#request').value=txt;
-  $('#bookingNote').textContent=trip.value&&!date?'Выберите дату начиная с сегодняшнего дня. Пока расчёт без даты.':(end?'Пт – Вс':'Пн – Чт')+' · '+(custom?'Цена по запросу':packageAvailable?money(price*hours)+' по часовому тарифу':'Ориентировочно '+money(price*hours)+' за компанию');
+  $('#bookingNote').textContent=trip.value&&!date?'Выберите дату начиная с сегодняшнего дня. Пока расчёт без даты.':(end?'Пт – Вс':'Пн – Чт')+' · '+(custom?'Цена по запросу':total+' за весь дом на '+duration+(packageAvailable?' по часовому тарифу':''));
   $('#bookingPackages').hidden=custom;
   $('#tg').href='https://t.me/artbanya2020?text='+encodeURIComponent(txt);
   $('#messageStatus').textContent=$('#copyState').textContent='';
-  if(sync&&location.protocol!=='file:'){
+  if((sync||moved)&&location.protocol!=='file:'){
     const link=new URL(location.href);
     for(const [k,v] of Object.entries({guests,hours,day,venue:type}))link.searchParams.set(k,v);
     history.replaceState(null,'',link);
@@ -201,7 +273,14 @@ function calculate(sync=true){
 all('[data-change]').forEach(el=>el.addEventListener('click',()=>{
   const key=el.dataset.change;state[key]+=Number(el.dataset.by);calculate();
 }));
-venue.addEventListener('change',()=>calculate());
+venues.forEach(el=>el.addEventListener('change',()=>calculate()));
+all('[data-choose]').forEach(el=>el.addEventListener('click',()=>{
+  pickPlace(el.dataset.choose);
+  calculate();
+  $('#compare').close();
+  venues.find(el=>el.checked).focus({preventScroll:true});
+  if(medium.matches)$('#estimate').scrollIntoView({block:'start'});
+}));
 all('input[name=day]').forEach(el=>el.addEventListener('change',()=>{trip.value='';calculate()}));
 trip.addEventListener('change',()=>{
   trip.min=moscowDay();
@@ -212,6 +291,13 @@ trip.addEventListener('change',()=>{
   calculate();
 });
 calculate(false);
+if('IntersectionObserver' in window){
+  const shortcut=$('.fastTotal');
+  const observer=new IntersectionObserver(([entry])=>{
+    shortcut.classList.toggle('offscreen',entry.isIntersecting);
+  },{rootMargin:'0px 0px -125px 0px'});
+  observer.observe($('#estimate'));
+}
 async function copyText(){
   const target=$('#request'),dialog=$('#booking');
   try{
