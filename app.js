@@ -181,11 +181,6 @@ listReviews(0);
 
 const money=n=>new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB',maximumFractionDigits:0}).format(n);
 const venues=all('input[name=venue]');
-const trip=$('#tripDate');
-const moscowDay=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Moscow'}).format(new Date());
-trip.min=moscowDay();
-trip.max='2099-12-31';
-const tripLabel=new Intl.DateTimeFormat('ru-RU',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'});
 const limits={guests:[1,16],hours:[3,17]};
 const names={small:'малый дом в Крылатском',large:'большой дом в Крылатском',ship:'прогулочный корабль в Крылатском',club:'плавучий дом в Строгине'};
 const query=new URLSearchParams(location.search);
@@ -256,14 +251,6 @@ function calculate(sync=true){
   $('#party').textContent=party+', '+days;
   $('#packages').hidden=!packageAvailable;
   $('#explain').textContent=outing?'Уточните маршрут, время отправления и стоимость прогулки у администратора.':hours>=8?'При аренде от восьми часов стоимость рассчитывают индивидуально.':packageAvailable?'Сумма по часовому тарифу. В онлайн-записи есть отдельный тариф на шесть часов. Он может быть выгоднее.':'Расчёт без скидок и подарочных часов. Итоговую цену подтвердит администратор.';
-  const date=trip.value && trip.validity.valid ? tripLabel.format(trip.valueAsDate).replace(/[\s\u00a0]*г\.$/,'') : '';
-  const when=guests===1?'Хочу забронировать для себя '+(date?'на '+date:'в один из дней '+days):'Хотим приехать '+(date||'в один из дней '+days)+', нас '+guests;
-  const txt='Здравствуйте! Интересует '+names[type]+' на '+duration+'. '+when+'. Подскажите, пожалуйста, какое время свободно и сколько будет стоить аренда?';
-  $('#request').value=txt;
-  $('#bookingNote').textContent=trip.value&&!date?'Выберите дату начиная с сегодняшнего дня. Пока расчёт без даты.':(end?'Пт – Вс':'Пн – Чт')+' · '+(custom?'Цена по запросу':total+' за весь дом на '+duration+(packageAvailable?' по часовому тарифу':''));
-  $('#bookingPackages').hidden=custom;
-  $('#tg').href='https://t.me/artbanya2020?text='+encodeURIComponent(txt);
-  $('#messageStatus').textContent=$('#copyState').textContent='';
   if((sync||moved)&&location.protocol!=='file:'){
     const link=new URL(location.href);
     for(const [k,v] of Object.entries({guests,hours,day,venue:type}))link.searchParams.set(k,v);
@@ -273,7 +260,7 @@ function calculate(sync=true){
 all('[data-change]').forEach(el=>el.addEventListener('click',()=>{
   const key=el.dataset.change;state[key]+=Number(el.dataset.by);calculate();
 }));
-venues.forEach(el=>el.addEventListener('change',()=>calculate()));
+all('input[name=venue],input[name=day]').forEach(el=>el.addEventListener('change',()=>calculate()));
 all('[data-choose]').forEach(el=>el.addEventListener('click',()=>{
   pickPlace(el.dataset.choose);
   calculate();
@@ -281,15 +268,6 @@ all('[data-choose]').forEach(el=>el.addEventListener('click',()=>{
   venues.find(el=>el.checked).focus({preventScroll:true});
   if(medium.matches)$('#estimate').scrollIntoView({block:'start'});
 }));
-all('input[name=day]').forEach(el=>el.addEventListener('change',()=>{trip.value='';calculate()}));
-trip.addEventListener('change',()=>{
-  trip.min=moscowDay();
-  if(trip.value && trip.validity.valid){
-    const weekend=[0,5,6].includes(trip.valueAsDate.getUTCDay());
-    $(weekend?'input[value=end]':'input[value=week]').checked=true;
-  }
-  calculate();
-});
 calculate(false);
 if('IntersectionObserver' in window){
   const shortcut=$('.fastTotal');
@@ -298,15 +276,3 @@ if('IntersectionObserver' in window){
   },{rootMargin:'0px 0px -125px 0px'});
   observer.observe($('#estimate'));
 }
-async function copyText(){
-  const target=$('#request'),dialog=$('#booking');
-  try{
-    await navigator.clipboard.writeText(target.value);
-    $(dialog.open?'#messageStatus':'#copyState').textContent='Запрос скопирован. Вставьте его в чат.';
-  }catch{
-    if(!dialog.open)dialog.showModal();
-    target.focus();target.select();target.setSelectionRange(0,target.value.length);
-    $('#messageStatus').textContent='Выделите и скопируйте текст вручную.';
-  }
-}
-$('#copy').onclick=$('#copyMessage').onclick=copyText;

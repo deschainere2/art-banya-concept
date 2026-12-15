@@ -4,7 +4,7 @@
 *{box-sizing:border-box}
 body,h1,h2,h3,p,blockquote,figure,ul,fieldset,legend{margin:0;padding:0}
 body{min-width:0}
-button,a,input,select,textarea,summary{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button,a,input,select,summary{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button,summary,select{cursor:pointer}
 a{text-decoration:none}
 button,fieldset{border:0;background:none}
@@ -25,24 +25,24 @@ h1,h2,h3,blockquote{text-wrap:balance;font-weight:600}
 .title-2{font-size:18px;line-height:28px;font-weight:500;letter-spacing:-.01em}
 .title-3,.body-2{font-size:16px;line-height:24px;font-weight:500}
 .body-1{font-size:16px;line-height:24px;font-weight:600}
-small,.muted,.footEnd{font-size:14px;line-height:20px;color:var(--quiet)}
+small,.footEnd{font-size:14px;line-height:20px;color:var(--quiet)}
 .sr,.skip:not(:focus){position:absolute;overflow:hidden;width:1px;height:1px;clip-path:inset(50%);white-space:nowrap}
 .skip:focus{position:fixed;inset:8px auto auto 8px;z-index:20;background:white;padding:12px}
 .wrap{width:min(1360px,100% - var(--side)*2);margin-inline:auto}
 .section{padding-block:96px}
 .icon{display:inline-block;width:24px;height:24px;flex-shrink:0;background-color:currentColor;mask:var(--icon) center / contain no-repeat;-webkit-mask:var(--icon) center / contain no-repeat}
-.btn,.textLink,.quiet,.round,.call,.address,.brand{display:inline-flex;align-items:center;justify-content:center;gap:12px}
+.btn,.textLink,.round,.call,.address,.brand{display:inline-flex;align-items:center;justify-content:center;gap:12px}
 .btn{min-height:56px;padding:8px 24px;font-weight:700;letter-spacing:-.02em;color:var(--ink);border-radius:100px;background:var(--leaf);white-space:nowrap}
-.btn .icon,.textLink .icon,.address .icon,.call .icon,.quiet .icon{width:20px;height:20px}
+.btn .icon,.textLink .icon,.address .icon,.call .icon{width:20px;height:20px}
 .btn:hover{background:#efffc0;transform:translateY(-2px)}
 .round{border-radius:50%;width:48px;height:48px;flex-shrink:0;border:1px solid var(--divider)}
 .round:hover{background-color:#15323612}
 .glass{border:1px solid #fff9;background:rgba(22,39,42,.16);backdrop-filter:blur(16px);color:white}
 .glass:hover{background:white;color:var(--ink)}
-.textLink,.quiet{font-weight:600;min-height:44px}
+.textLink{font-weight:600;min-height:44px}
 .textLink .icon,.btn .icon{transition:transform .5s var(--curve)}
 .textLink:hover .icon,.btn:hover .icon{transform:translate(2px,-2px)}
-.textLink:hover,.quiet:hover,.footData a:hover,.footEnd button:hover,.introCopy a:hover{text-decoration:underline;text-underline-offset:4px}
+.textLink:hover,.footData a:hover,.footEnd button:hover,.introCopy a:hover{text-decoration:underline;text-underline-offset:4px}
 header{position:fixed;inset:0 0 auto;z-index:8;color:white;transition:background-color .3s var(--curve),color .3s var(--curve)}
 .bar{height:96px;display:grid;align-items:center;grid-template-columns:1fr auto 1fr;transition:transform .5s var(--curve)}
 .brand{justify-self:start;gap:8px;font-size:24px;line-height:32px;font-weight:700;letter-spacing:-.065em}
@@ -133,8 +133,6 @@ fieldset{margin-top:24px;min-width:0}
 #explain{font-size:14px;line-height:20px;color:#d4e4e0}
 #packages{color:var(--leaf);display:inline-block;font-size:14px;margin-top:8px;text-decoration:underline;text-underline-offset:4px}
 .bill .btn,.modalContent .btn{width:100%;margin-top:24px}
-.quiet{margin-top:8px;font-size:14px;gap:8px;width:100%}
-#copyState,#messageStatus{font-size:14px;line-height:20px;text-align:center}
 summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:24px;font-weight:600;padding-block:24px;font-size:18px;line-height:28px;letter-spacing:-.02em}
 summary::-webkit-details-marker{display:none}
 summary:hover{color:#42736f}
@@ -159,7 +157,7 @@ thead th{font-weight:700}
 .guests{background:var(--water)}
 .faq{display:grid;grid-template-columns:2fr 3fr;gap:8%}
 .faq h2+p{margin-top:16px}
-.faq a,.muted a{text-decoration:underline;text-underline-offset:4px}
+.faq a{text-decoration:underline;text-underline-offset:4px}
 .questions details{border-bottom:1px solid var(--divider)}
 .questions details:first-child{border-top:1px solid var(--divider)}
 footer{background:var(--ink);color:var(--mist)}
@@ -183,13 +181,13 @@ dialog[open]{animation:appear .38s var(--curve)}
 .modalContent .round{position:absolute;top:24px;right:24px}
 .modalContent h2{padding-right:40px}
 .modalContent p{margin-top:16px}
-.modalContent label{display:block;margin:16px 0 8px}
-.modalContent input{display:block;width:100%;min-width:0;min-height:48px;appearance:none;color:var(--ink);border:1px solid var(--divider);background:white;padding:8px 12px;border-radius:12px}
-.modalContent input::-webkit-date-and-time-value{text-align:left}
-#bookingNote{margin-top:8px;color:var(--quiet)}
-textarea{display:block;resize:vertical;width:100%;border:1px solid var(--divider);background:white;padding:12px;border-radius:12px;height:128px}
-.modalContent .btn{margin-top:12px}
+#booking{width:440px}
+#booking .modalContent{width:100%}
+#booking-title{margin-bottom:24px}
+#booking .btn{margin-top:0}
+#booking .btn+.btn{margin-top:12px}
 .modalContent .secondary{background:var(--water)}
+.modalContent .secondary:hover{background:#d0dfda}
 #viewer{width:100%;max-width:none;height:100dvh;max-height:100dvh;border-radius:0;background:#091d21;color:white;overflow:hidden}
 .viewerInner{height:100%;max-width:1600px;margin:auto;padding:64px 32px 16px;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:16px}
 .viewerInner>button{position:absolute;top:max(12px,env(safe-area-inset-top));right:16px}

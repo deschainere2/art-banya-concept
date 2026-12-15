@@ -20,8 +20,8 @@
   <link rel="preload" href="assets/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/river.webp" as="image">
-  <link rel="stylesheet" href="style.css?v=3">
-  <script defer src="app.js?v=3"></script>
+  <link rel="stylesheet" href="style.css?v=4">
+  <script defer src="app.js?v=4"></script>
 </head>
 <body>
 <a class="skip" href="#main">К содержанию</a>
@@ -163,9 +163,7 @@
           </div>
           <p id="explain">Расчёт по часовому тарифу. Администратор подтвердит свободное время и итоговую стоимость.</p>
           <a id="packages" target="_blank" rel="noopener noreferrer" href="https://b767888.yclients.ru/" hidden>Посмотреть тарифы на 6 часов</a>
-          <button class="btn" data-open="booking">Уточнить дату и цену <i class="icon" aria-hidden="true" style="--icon:url(assets/arrow-up-right.svg)"></i></button>
-          <button class="quiet" id="copy"><i class="icon" aria-hidden="true" style="--icon:url(assets/copy.svg)"></i>Скопировать запрос</button>
-          <div id="copyState" role="status"></div>
+          <button class="btn" data-open="booking" aria-haspopup="dialog" aria-controls="booking">Уточнить дату и цену <i class="icon" aria-hidden="true" style="--icon:url(assets/arrow-up-right.svg)"></i></button>
         </aside>
       </div>
       <details class="rates">
@@ -376,16 +374,8 @@
   <div class="modalContent">
     <button data-close class="round" aria-label="Закрыть окно"><i class="icon" aria-hidden="true" style="--icon:url(assets/x.svg)"></i></button>
     <h2 class="heading-4" id="booking-title">Уточнить дату и цену</h2>
-    <label class="body-1" for="tripDate">Дата поездки <small>по желанию</small></label>
-    <input id="tripDate" name="tripDate" autocomplete="off" type="date" aria-describedby="bookingNote">
-    <p id="bookingNote" aria-live="polite"></p>
-    <label class="body-1" for="request">Текст для администратора</label>
-    <textarea id="request" name="request" autocomplete="off" rows="5" readonly></textarea>
-    <button class="quiet" id="copyMessage"><i class="icon" aria-hidden="true" style="--icon:url(assets/copy.svg)"></i>Скопировать текст</button>
-    <div role="status" id="messageStatus"></div>
-    <a class="btn" id="tg" target="_blank" rel="noopener noreferrer" href="https://t.me/artbanya2020"><i class="icon" aria-hidden="true" style="--icon:url(assets/telegram-logo.svg)"></i>Открыть Telegram</a>
-    <a class="btn secondary" href="tel:+79332120222"><i class="icon" aria-hidden="true" style="--icon:url(assets/phone.svg)"></i>+7 933 212 02 22</a>
-    <p class="muted">Свободное время подтвердит администратор. <span id="bookingPackages">Сравните с <a target="_blank" rel="noopener noreferrer" href="https://b767888.yclients.ru/">тарифом на шесть часов в онлайн-записи</a>.</span></p>
+    <a class="btn" target="_blank" rel="noopener noreferrer" href="https://t.me/artbanya2020"><i class="icon" aria-hidden="true" style="--icon:url(assets/telegram-logo.svg)"></i>Открыть Telegram</a>
+    <a class="btn secondary" href="tel:+79332120222" aria-label="Позвонить в ART.BANYA по номеру +7 933 212 02 22"><i class="icon" aria-hidden="true" style="--icon:url(assets/phone.svg)"></i>Позвонить</a>
   </div>
 </dialog>
 <dialog id="info" aria-labelledby="info-title">
