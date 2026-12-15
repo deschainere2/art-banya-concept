@@ -166,6 +166,7 @@ function calculate(sync=true){
   const day=$('[name=day]:checked').value;
   const end=day==='end', outing=type==='ship'||type==='club';
   const custom=outing||hours>=8;
+  const packageAvailable=!outing&&hours===6;
   const price=(guests<=6?6000:guests<=10?7000:8000)+(end?1000:0);
   const duration=unit(hours,{one:'час',few:'часа',many:'часов'});
   const party=unit(guests,{one:'гость',few:'гостя',many:'гостей'});
@@ -180,13 +181,15 @@ function calculate(sync=true){
   $('#perGuest').textContent=custom?duration:(price*hours%guests?'≈ ':'')+money(price*hours/guests)+' с человека';
   $('#linePrice').textContent=custom?venue.selectedOptions[0].textContent:money(price)+' за час × '+duration;
   $('#party').textContent=party+', '+days;
-  $('#packages').hidden=outing||hours!==6;
-  $('#explain').textContent=outing?'Уточните маршрут, время отправления и стоимость прогулки у администратора.':hours>=8?'При аренде от восьми часов стоимость рассчитывают индивидуально.':hours===6?'Это сумма по часовому тарифу. На шесть часов есть отдельные предложения.':'Расчёт по часовому тарифу без бонусов. Администратор подтвердит свободное время и итоговую стоимость.';
+  $('#packages').hidden=!packageAvailable;
+  $('#billTitle').textContent=packageAvailable?'За компанию по часовому тарифу':'За всю компанию';
+  $('#explain').textContent=outing?'Уточните маршрут, время отправления и стоимость прогулки у администратора.':hours>=8?'При аренде от восьми часов стоимость рассчитывают индивидуально.':packageAvailable?'В онлайн-записи есть отдельный тариф на шесть часов. Он может быть выгоднее.':'Расчёт по часовому тарифу без бонусов. Администратор подтвердит свободное время и итоговую стоимость.';
   const date=trip.value && trip.validity.valid ? tripLabel.format(trip.valueAsDate).replace(/[\s\u00a0]*г\.$/,'') : '';
   const when=date?'Хотим приехать '+date:'Планируем приехать в один из дней '+days;
   const txt='Здравствуйте! Интересует '+names[type]+' на '+duration+'. '+when+', нас '+guests+'. Подскажите, пожалуйста, какое время свободно и сколько будет стоить аренда?';
   $('#request').value=txt;
-  $('#bookingNote').textContent=trip.value&&!date?'Выберите дату начиная с сегодняшнего дня. Пока расчёт без даты.':(end?'Пт – Вс':'Пн – Чт')+' · '+(custom?'Цена по запросу':'Ориентировочно '+money(price*hours)+' за компанию');
+  $('#bookingNote').textContent=trip.value&&!date?'Выберите дату начиная с сегодняшнего дня. Пока расчёт без даты.':(end?'Пт – Вс':'Пн – Чт')+' · '+(custom?'Цена по запросу':packageAvailable?money(price*hours)+' по часовому тарифу':'Ориентировочно '+money(price*hours)+' за компанию');
+  $('#bookingPackages').hidden=custom;
   $('#tg').href='https://t.me/artbanya2020?text='+encodeURIComponent(txt);
   $('#messageStatus').textContent=$('#copyState').textContent='';
   if(sync&&location.protocol!=='file:'){

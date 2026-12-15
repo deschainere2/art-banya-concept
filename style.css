@@ -17,7 +17,7 @@ button:disabled{opacity:.33;cursor:default}
 img{display:block;width:100%;height:100%;object-fit:cover}
 p,li{ text-wrap:pretty }
 h1,h2,h3,blockquote{text-wrap:balance;font-weight:600}
-.heading-1{font-size:96px;line-height:1;font-weight:600;letter-spacing:-.069em}
+.heading-1{font-size:96px;line-height:1;font-weight:600;letter-spacing:-.06em;word-spacing:.05em}
 .heading-2{font-size:48px;line-height:1;font-weight:600;letter-spacing:-.052em}
 .heading-3{font-size:36px;line-height:40px;font-weight:600;letter-spacing:-.046em}
 .heading-4{font-size:30px;line-height:36px;font-weight:600;letter-spacing:-.04em}
@@ -64,7 +64,7 @@ header:not(.scrolled) :focus-visible,.hero :focus-visible,footer :focus-visible,
 .panorama{z-index:-1}
 .panorama img{object-position:50% 49%}
 @media(min-width:681px){
- .panorama img:not([data-shot]),.panorama img[data-shot="0"]{transform:scale(1.115);transform-origin:left center;object-position:14% 49%}
+ .panorama img:not([data-shot]),.panorama img[data-shot="0"]{transform:scale(1.15);transform-origin:left center;object-position:14% 49%}
 }
 .panorama img[data-shot="2"]{object-position:50% 65%}
 .panorama:after,.panorama:before{content:"";z-index:2;pointer-events:none}
@@ -223,6 +223,9 @@ textarea{display:block;resize:vertical;width:100%;border:1px solid var(--divider
  .bill{padding:32px}
  .heroCopy p{max-width:384px}
  .views button{width:64px;height:48px}
+}
+@media(min-width:1021px) and (max-width:1110px){
+ .heading-1{font-size:60px}
 }
 @media(max-width:1020px){
  :root{--side:32px}
